@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo Kazzas Lapa · Conselho</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:#f0f4f8;color:#1a202c;min-height:100vh}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#1a3a5c,#2563a8);padding:16px 24px;color:white}
+.header-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.header-eyebrow{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;opacity:.6}
+.header-title{font-size:1.3rem;font-weight:700}
+.header-sub{font-size:.72rem;opacity:.55}
+.emergency-badge{background:#7b1fa2;border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.emergency-badge .label{font-size:.62rem;color:rgba(255,255,255,0.8)}
+.emergency-badge .val{font-size:.78rem;font-weight:700;color:white}
+
+/* ── TABS ── */
+.tabs{background:white;border-bottom:1px solid #e2e8f0;display:flex;overflow-x:auto}
+.tab-btn{padding:12px 18px;border:none;border-bottom:3px solid transparent;background:transparent;font-family:inherit;font-size:.8rem;font-weight:400;color:#718096;cursor:pointer;white-space:nowrap;transition:all .15s}
+.tab-btn.active{border-bottom-color:#2563a8;color:#2563a8;font-weight:700}
+
+/* ── CONTENT AREAS ── */
+.tab-content{display:none;padding:0 24px 40px}
+.tab-content.active{display:block}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card-sm{background:white;border-radius:12px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+
+/* ── GRID ── */
+.grid-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* ── KPI ── */
+.kpi{background:white;border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.kpi-val{font-size:1.8rem;font-weight:700}
+.kpi-label{font-size:.72rem;color:#718096;margin-top:2px}
+
+/* ── EMERGENCY BANNER ── */
+.emergency-banner{background:linear-gradient(135deg,#6a0080,#7b1fa2);border-radius:16px;padding:18px 22px;margin-top:20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 24px rgba(123,31,162,.3)}
+.emergency-banner .icon{font-size:2rem}
+.emergency-banner .body{flex:1;color:white}
+.emergency-banner .title{font-weight:700;font-size:1rem;margin-bottom:4px}
+.emergency-banner .items{font-size:.83rem;opacity:.9}
+.btn-white{background:white;border:none;border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:700;font-size:.8rem;flex-shrink:0}
+
+/* ── ALERT BOX ── */
+.alert-box{background:#fff8e1;border:2px solid #f59e0b;border-radius:14px;padding:18px}
+.alert-box .header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.alert-box .title{font-weight:700;color:#92400e;font-size:.9rem}
+.alert-item{font-size:.78rem;color:#92400e;padding:5px 0;border-bottom:1px solid #fde68a}
+
+/* ── PROGRESS ── */
+.progress-wrap{background:#f0f4f8;border-radius:99px;height:14px;overflow:hidden;margin-bottom:8px}
+.progress-bar{background:linear-gradient(90deg,#27ae60,#4ade80);height:100%;border-radius:99px;transition:width .5s}
+
+/* ── UPDATES ── */
+.update-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.update-item .emoji{font-size:1.3rem}
+.update-tema{font-weight:600;font-size:.85rem}
+.update-detalhe{font-size:.75rem;color:#718096;margin-top:2px}
+
+/* ── KANBAN ── */
+.kanban-filters{background:white;border-bottom:1px solid #e2e8f0;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-input{border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:.8rem;outline:none;min-width:160px;font-family:inherit}
+.filter-btn{padding:4px 10px;border-radius:99px;border:1px solid #e2e8f0;font-size:.7rem;font-weight:500;cursor:pointer;background:white;color:#4a5568;font-family:inherit;transition:all .15s}
+.filter-btn.active{background:#2563a8;color:white;border-color:#2563a8}
+.btn-add{margin-left:auto;background:#2563a8;color:white;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.8rem;font-weight:600;font-family:inherit}
+.kanban-cols{display:flex;gap:12px;padding:16px;overflow-x:auto;align-items:flex-start}
+.kanban-col{flex:1;min-width:280px;background:#f8fafc;border-radius:14px;border:2px solid #e2e8f0;transition:border .2s}
+.kanban-col.drag-over{border-color:#2563a8}
+.col-header{padding:12px 14px 8px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:7px}
+.col-title{font-weight:700;font-size:.88rem}
+.col-count{margin-left:auto;border-radius:99px;padding:2px 9px;font-size:.68rem;font-weight:700}
+.col-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:100px}
+.col-empty{text-align:center;color:#a0aec0;font-size:.75rem;padding:20px 0}
+.k-card{background:white;border-radius:10px;padding:12px;box-shadow:0 1px 6px rgba(0,0,0,.06);border:1px solid #e2e8f0;cursor:grab;transition:box-shadow .15s;user-select:none}
+.k-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.k-card.urgent{background:#f3e5f5;border:2px solid #7b1fa2;box-shadow:0 2px 12px rgba(123,31,162,.2)}
+.k-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:5px}
+.k-card-title{font-size:.82rem;font-weight:600;line-height:1.3}
+.k-card-title.urgent-text{color:#4a148c}
+.prio-badge{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.k-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0}
+.tag-cat{font-size:.62rem;background:#eef2ff;color:#3730a3;border-radius:99px;padding:2px 8px;font-weight:500}
+.tag-resp{font-size:.62rem;background:#f0fdf4;color:#15803d;border-radius:99px;padding:2px 8px;font-weight:500}
+.k-card-nota{font-size:.71rem;color:#718096;line-height:1.4;border-top:1px solid #f1f5f9;padding-top:6px;margin-top:5px}
+.k-card-actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.move-btn{font-size:.62rem;padding:2px 7px;border-radius:99px;border:1px solid;cursor:pointer;font-weight:600;font-family:inherit;transition:opacity .15s}
+.move-btn:hover{opacity:.75}
+
+/* ── ASSEMBLEIA ── */
+.priority-list{background:white;border-radius:14px;padding:16px 20px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:24px}
+.priority-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.priority-row:last-child{border-bottom:none}
+.rank-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex-shrink:0;border:2px solid}
+.rank-title{flex:1;font-weight:600;font-size:.85rem;color:#1a202c}
+.badges{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.badge-pill{font-size:.65rem;padding:2px 9px;border-radius:99px;font-weight:700}
+.detail-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:10px}
+.detail-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-left:5px solid}
+.detail-rank{width:32px;height:32px;border-radius:50%;background:white;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0}
+.detail-title-text{flex:1;font-weight:700;font-size:.9rem;color:#1a202c}
+.detail-body{padding:14px 16px 14px 21px}
+.detail-obs{font-size:.78rem;color:#4a5568;line-height:1.6;margin-bottom:10px}
+.detail-acao{background:#f0f4f8;border-radius:8px;padding:8px 12px;font-size:.75rem;color:#2563a8;font-weight:600}
+.subtopicos{border-left:3px solid #e2e8f0;padding-left:12px;margin-top:12px}
+.sub-label{font-size:.65rem;font-weight:700;color:#a0aec0;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.sub-item{font-size:.75rem;color:#718096;padding:3px 0;display:flex;gap:6px}
+
+/* ── FINANCEIRO ── */
+.fin-toggle{display:flex;gap:8px;flex-wrap:wrap}
+.fin-btn{padding:7px 14px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;font-weight:600;font-size:.78rem;background:white;color:#4a5568;font-family:inherit;transition:all .15s}
+.fin-btn.active{background:#2563a8;color:white;border-color:#2563a8}
+.fin-section{display:none}
+.fin-section.active{display:block}
+
+/* Gráfico */
+.chart-wrap{position:relative;padding-bottom:48px;padding-top:8px}
+.chart-grid-line{position:absolute;left:0;right:0;display:flex;align-items:center;gap:6px;pointer-events:none}
+.chart-grid-label{font-size:.6rem;color:#a0aec0;width:50px;text-align:right;flex-shrink:0}
+.chart-grid-rule{flex:1;height:1px;background:#e2e8f0}
+.chart-bars{display:flex;gap:20px;align-items:flex-end;padding-left:60px;padding-right:8px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.chart-bar-label{position:absolute;font-size:.7rem;font-weight:700;background:white;padding:2px 6px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);white-space:nowrap;left:50%;transform:translateX(-50%)}
+.chart-bar{width:100%;border-radius:8px 8px 0 0}
+.chart-xlabels{display:flex;gap:20px;padding-left:60px;padding-right:8px;margin-top:8px}
+.chart-xlabel{flex:1;text-align:center}
+.chart-xlabel .mes{font-size:.75rem;font-weight:700;color:#1a202c}
+.chart-xlabel .status{font-size:.62rem;font-weight:600;margin-top:1px}
+
+/* Tabela analítico */
+.anal-section{border-radius:12px;padding:14px;margin-bottom:10px}
+.anal-section.credito{background:#edf9f1;border:2px solid #82d9a0}
+.anal-section.debito{background:white;border:2px solid #fca5a5}
+.anal-section.consumo-sec{background:#fef5ec;border:2px solid #f7c18a}
+.anal-section.mat-sec{background:#f0fdf4;border:2px solid #82d9a0}
+.anal-header{font-weight:700;font-size:.88rem;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid}
+.anal-sub-header{font-weight:700;font-size:.75rem;margin-bottom:6px;margin-top:12px}
+.anal-row{display:flex;justify-content:space-between;padding:4px 0 4px 12px;font-size:.72rem;border-bottom:1px solid rgba(0,0,0,.04)}
+.anal-row span:last-child{font-weight:600;flex-shrink:0;margin-left:12px}
+.anal-total{display:flex;justify-content:space-between;font-weight:700;font-size:.85rem;padding-top:6px;margin-top:4px}
+.conferencia{background:#1a3a5c;border-radius:12px;padding:16px;color:white;margin-bottom:10px}
+.conf-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.78rem}
+.conf-row.bold{font-size:.9rem;font-weight:700}
+.conf-obs{margin-top:10px;font-size:.72rem;color:rgba(255,255,255,.5);font-style:italic}
+
+/* Mês a mês */
+.mes-card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:14px;border-top:4px solid}
+.mes-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mes-title{font-weight:700;font-size:1rem;color:#1a202c}
+.mes-status-badge{font-size:.68rem;padding:2px 10px;border-radius:99px;font-weight:700}
+.mes-note{font-size:.73rem;color:#718096;margin-bottom:12px;font-style:italic}
+.mes-table{width:100%;border-collapse:collapse;font-size:.75rem;margin-bottom:12px}
+.mes-table th{padding:6px 10px;text-align:left;font-weight:600;color:#4a5568;background:#f0f4f8}
+.mes-table td{padding:6px 10px;border-bottom:1px solid #f1f5f9}
+.inadimpl-box{background:#fef2f2;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.destaques-box{background:#f8fafc;border-radius:8px;padding:10px 12px}
+.destaques-label{font-size:.65rem;font-weight:700;color:#718096;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.destaque-item{font-size:.74rem;color:#4a5568;padding:3px 0;border-bottom:1px solid #f1f5f9}
+.obs-box{background:#1a3a5c;border-radius:12px;padding:16px;color:white;margin-bottom:14px}
+.obs-item{font-size:.75rem;color:rgba(255,255,255,.8);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+
+/* ── CONTRATOS ── */
+.contrato-card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:12px;border-left:4px solid}
+.contrato-grid{display:grid;grid-template-columns:3fr 1fr 1fr;gap:12px;align-items:start}
+.contrato-tags{display:flex;gap:6px;margin-bottom:5px}
+.tipo-badge{font-size:.65rem;padding:2px 8px;border-radius:99px;font-weight:600}
+.contrato-nome{font-weight:600;font-size:.88rem;color:#1a202c;margin-bottom:3px}
+.contrato-obs{font-size:.72rem;color:#718096}
+.contrato-alerta{font-size:.72rem;color:#e74c3c;margin-top:5px;font-weight:600;background:#fef2f2;padding:4px 8px;border-radius:6px}
+.contrato-field{font-size:.65rem;color:#718096}
+.contrato-val{font-weight:700;color:#1a202c}
+.contrato-sub{font-size:.65rem;color:#718096;margin-top:2px}
+
+/* ── DOCUMENTOS ── */
+.doc-card{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:10px;border-left:4px solid}
+.doc-meta{display:flex;gap:8px;margin-bottom:5px;flex-wrap:wrap;align-items:center}
+.doc-tipo{font-size:.65rem;padding:2px 8px;border-radius:99px;font-weight:600}
+.doc-data{font-size:.65rem;color:#718096}
+.doc-status{font-size:.72rem;font-weight:600;color:#27ae60}
+.doc-titulo{font-weight:600;font-size:.88rem;color:#1a202c;margin-bottom:4px}
+.doc-obs{font-size:.75rem;color:#718096;line-height:1.5}
+.doc-alerta{font-size:.75rem;font-weight:600;padding:4px 8px;border-radius:6px;margin-top:6px}
+.doc-alerta.ok{color:#27ae60;background:#edf9f1}
+.doc-alerta.warn{color:#e74c3c;background:#fef2f2}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+.overlay.hidden{display:none}
+.modal{background:white;border-radius:18px;padding:24px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:85vh;overflow-y:auto}
+.modal h3{margin:0 0 14px;font-size:1rem}
+.modal-nota{background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:14px;font-size:.8rem;line-height:1.6;color:#4a5568}
+.modal-tags{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.modal-move-label{font-size:.68rem;font-weight:600;color:#4a5568;margin-bottom:6px}
+.modal-move-btns{display:flex;gap:8px}
+.modal-move-btn{flex:1;padding:8px;border-radius:8px;border:2px solid;cursor:pointer;font-family:inherit;font-size:.75rem;transition:all .15s}
+.modal-footer{display:flex;justify-content:flex-end;margin-top:14px}
+.btn-close{padding:8px 20px;border-radius:9px;border:1px solid #e2e8f0;background:white;cursor:pointer;font-size:.82rem;font-weight:600;font-family:inherit}
+
+/* FORM */
+.form-field{margin-bottom:12px}
+.form-label{font-size:.68rem;font-weight:600;color:#4a5568;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.form-input,.form-select,.form-textarea{width:100%;border:1px solid #e2e8f0;border-radius:7px;padding:7px 9px;font-size:.85rem;outline:none;font-family:inherit;background:white}
+.form-textarea{resize:vertical}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn-cancel{padding:8px 14px;border-radius:9px;border:1px solid #e2e8f0;background:white;cursor:pointer;font-size:.82rem;font-weight:600;font-family:inherit}
+.btn-save{padding:8px 18px;border-radius:9px;border:none;background:#2563a8;color:white;cursor:pointer;font-size:.82rem;font-weight:700;font-family:inherit}
+.btn-nav{background:#2563a8;color:white;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.78rem;font-weight:600;font-family:inherit}
+.btn-amber{background:#f59e0b;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.72rem;font-weight:600;font-family:inherit}
+.section-eyebrow{font-weight:700;font-size:.72rem;color:#718096;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+
+@media(max-width:600px){
+  .grid-2{grid-template-columns:1fr}
+  .contrato-grid{grid-template-columns:1fr}
+  .kanban-cols{flex-direction:column}
+  .kanban-col{min-width:unset}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-eyebrow">Conselho · Implantação · Mai/2026</div>
+      <div class="header-title">Condomínio Neo Kazzas Lapa</div>
+      <div class="header-sub">CNPJ: 66.585.690/0001-04 · Rua Tenente Landi, 394 — Lapa, SP</div>
+    </div>
+    <div class="emergency-badge" onclick="switchTab(1)">
+      <span>🚨</span>
+      <div>
+        <div class="label">EMERGÊNCIAS</div>
+        <div class="val" id="urgentes-count">2 ativas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">📊 Visão Geral</button>
+  <button class="tab-btn" onclick="switchTab(1)">🗂️ Kanban</button>
+  <button class="tab-btn" onclick="switchTab(2)">🏛️ Pauta de Assembleia</button>
+  <button class="tab-btn" onclick="switchTab(3)">💰 Financeiro</button>
+  <button class="tab-btn" onclick="switchTab(4)">📋 Contratos</button>
+  <button class="tab-btn" onclick="switchTab(5)">📄 Documentos</button>
+</div>
+
+<!-- ═══ TAB 0 — VISÃO GERAL ═══ -->
+<div class="tab-content active" id="tab-0">
+  <div class="emergency-banner">
+    <div class="icon">🚨</div>
+    <div class="body">
+      <div class="title">ATENÇÃO — TEMAS EMERGENCIAIS ATIVOS</div>
+      <div class="items">🚨 Alarme de Incêndio NÃO FUNCIONAL</div>
+      <div class="items">🚨 Elevadores — travamentos e paradas bruscas recorrentes</div>
+    </div>
+    <button class="btn-white" style="color:#7b1fa2" onclick="switchTab(1)">Ver no Kanban →</button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid-5" id="kpi-grid"></div>
+
+  <div class="grid-2">
+    <!-- Progresso -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:10px;font-size:.9rem">📈 Progresso da Implantação</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      <div style="font-weight:700;font-size:1.3rem;color:#27ae60" id="progress-pct">—</div>
+      <div style="font-size:.72rem;color:#718096;margin-top:4px" id="progress-sub">—</div>
+    </div>
+    <!-- Pauta -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:10px;font-size:.9rem">🏛️ Pauta Assembleia</div>
+      <div style="font-weight:700;font-size:.85rem;color:#1a202c;margin-bottom:4px">TOP 1 — Regimento Interno</div>
+      <div style="font-weight:600;font-size:.82rem;color:#4a5568;margin-bottom:8px">TOP 2 — Sistema de Câmeras</div>
+      <button class="btn-nav" onclick="switchTab(2)">Ver pauta completa →</button>
+    </div>
+  </div>
+
+  <!-- Atualizações -->
+  <div class="card" style="margin-bottom:16px">
+    <div style="font-weight:700;margin-bottom:12px;font-size:.9rem">✅ Atualizações Recentes</div>
+    <div class="update-item">
+      <span class="emoji">🏢</span>
+      <div><div class="update-tema" style="color:#27ae60">CNPJ Obtido: 66.585.690/0001-04</div><div class="update-detalhe">Contratos podem ser migrados da SPE.</div></div>
+    </div>
+    <div class="update-item">
+      <span class="emoji">🏗️</span>
+      <div><div class="update-tema" style="color:#27ae60">Envidraçamento aprovado pelo Corpo de Bombeiros</div><div class="update-detalhe">Moradores podem contratar empresa de sua preferência seguindo o padrão técnico.</div></div>
+    </div>
+    <div class="update-item">
+      <span class="emoji">🪟</span>
+      <div><div class="update-tema" style="color:#27ae60">Película G5 — Padrão definido em assembleia</div><div class="update-detalhe">Incolor/transparente permitida. Películas escuras proibidas.</div></div>
+    </div>
+  </div>
+
+  <!-- Alertas -->
+  <div class="alert-box">
+    <div class="header-row">
+      <div class="title">⚠️ Alertas e Pendências Críticas</div>
+      <button class="btn-amber" onclick="switchTab(1)">Ver Kanban →</button>
+    </div>
+    <div class="alert-item">🚨 ALARME DE INCÊNDIO NÃO FUNCIONAL — Ação imediata necessária</div>
+    <div class="alert-item">🚨 ELEVADORES com travamentos e paradas bruscas — acionar Atlas urgente</div>
+    <div class="alert-item">⚠️ Enel ainda sem primeira fatura — risco de cobrança retroativa</div>
+    <div class="alert-item">⚠️ Sensores antiesmagamento portões: prazo ~jul/26 (obrigação FortServ cláusula 5.8)</div>
+    <div class="alert-item">⚠️ Inadimplência mai/26: R$35.784,58 (37,4% do previsto)</div>
+    <div class="alert-item">⚠️ Consumo devedor R$1.932,98 incluído no boleto jun/26</div>
+    <div class="alert-item">⚠️ IPTU global em nome da Kallas — aguardar desdobro fiscal</div>
+  </div>
+</div>
+
+<!-- ═══ TAB 1 — KANBAN ═══ -->
+<div class="tab-content" id="tab-1" style="padding:0">
+  <div class="kanban-filters">
+    <input class="search-input" id="kanban-search" placeholder="🔍 Buscar..." oninput="renderKanban()">
+    <div id="cat-filters" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+    <button class="btn-add" onclick="openAddModal()">＋ Novo</button>
+  </div>
+  <div class="kanban-cols" id="kanban-cols"></div>
+</div>
+
+<!-- ═══ TAB 2 — ASSEMBLEIA ═══ -->
+<div class="tab-content" id="tab-2">
+  <div style="background:linear-gradient(135deg,#1565c0,#1e88e5);border-radius:16px;padding:18px 22px;margin-top:20px;margin-bottom:24px;color:white">
+    <div style="font-weight:700;font-size:1rem;margin-bottom:4px">🏛️ Pauta de Assembleia — Prioridades do Conselho</div>
+    <div style="font-size:.8rem;opacity:.8">Apenas temas que exigem deliberação coletiva dos condôminos. Ordenados por prioridade.</div>
+  </div>
+
+  <div class="priority-list">
+    <div class="section-eyebrow">Ordem de Prioridade</div>
+    <div class="priority-row">
+      <div class="rank-circle" style="background:#fdf0ef;border-color:#e74c3c;color:#e74c3c">1</div>
+      <div class="rank-title">Aprovação do Regimento Interno</div>
+      <div class="badges">
+        <span class="badge-pill" style="background:#fdf0ef;color:#e74c3c">Alta</span>
+        <span class="badge-pill" style="background:#fdf0ef;color:#e74c3c">Pendente</span>
+      </div>
+    </div>
+    <div class="priority-row">
+      <div class="rank-circle" style="background:#fdf0ef;border-color:#e74c3c;color:#e74c3c">2</div>
+      <div class="rank-title">Sistema de câmeras — ampliação e regulamentação LGPD</div>
+      <div class="badges">
+        <span class="badge-pill" style="background:#fdf0ef;color:#e74c3c">Alta</span>
+        <span class="badge-pill" style="background:#fef5ec;color:#e67e22">Em andamento</span>
+      </div>
+    </div>
+    <div class="priority-row">
+      <div class="rank-circle" style="background:#fef5ec;border-color:#e67e22;color:#e67e22">3</div>
+      <div class="rank-title">Aprovação da AGO 2026/2027</div>
+      <div class="badges">
+        <span class="badge-pill" style="background:#fef5ec;color:#e67e22">Média</span>
+        <span class="badge-pill" style="background:#fdf0ef;color:#e74c3c">Pendente</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-eyebrow">Detalhamento</div>
+
+  <!-- Card 1 -->
+  <div class="detail-card">
+    <div class="detail-header" style="background:#fdf0ef;border-left-color:#e74c3c">
+      <div class="detail-rank" style="border-color:#e74c3c;color:#e74c3c">#1</div>
+      <div class="detail-title-text">Aprovação do Regimento Interno</div>
+      <span class="badge-pill" style="background:#e74c3c;color:white;flex-shrink:0">Alta</span>
+    </div>
+    <div class="detail-body">
+      <div class="detail-obs">Documento base para convivência. Sem RI aprovado não há norma interna para obras, animais, barulho e uso das áreas comuns. Deve reunir em seu escopo os itens abaixo.</div>
+      <div class="detail-acao">▶ Elaborar minuta completa e convocar assembleia específica para aprovação</div>
+      <div class="subtopicos">
+        <div class="sub-label">Subtópicos incluídos</div>
+        <div class="sub-item"><span style="color:#cbd5e0;flex-shrink:0">•</span><span>Política de obras nas unidades — horários, prazos, responsabilidades sobre danos</span></div>
+        <div class="sub-item"><span style="color:#cbd5e0;flex-shrink:0">•</span><span>Uso e reserva de áreas comuns — salão, academia, piscina, bicicletário</span></div>
+        <div class="sub-item"><span style="color:#cbd5e0;flex-shrink:0">•</span><span>Política de animais de estimação — circulação, áreas permitidas, responsabilidade dos tutores</span></div>
+        <div class="sub-item"><span style="color:#cbd5e0;flex-shrink:0">•</span><span>Prestação de contas e calendário de reuniões do Conselho</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="detail-card">
+    <div class="detail-header" style="background:#fdf0ef;border-left-color:#e74c3c">
+      <div class="detail-rank" style="border-color:#e74c3c;color:#e74c3c">#2</div>
+      <div class="detail-title-text">Sistema de câmeras — ampliação e regulamentação LGPD</div>
+      <span class="badge-pill" style="background:#e74c3c;color:white;flex-shrink:0">Alta</span>
+    </div>
+    <div class="detail-body">
+      <div class="detail-obs">1 câmera instalada (NF.264 - R$950). Necessário mapear pontos cegos, definir ampliação de cobertura e formalizar política de uso de imagens conforme Lei 13.709/2018.</div>
+      <div class="detail-acao">▶ Apresentar projeto técnico com pontos a cobrir e votação em assembleia</div>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="detail-card">
+    <div class="detail-header" style="background:#fef5ec;border-left-color:#e67e22">
+      <div class="detail-rank" style="border-color:#e67e22;color:#e67e22">#3</div>
+      <div class="detail-title-text">Aprovação da AGO 2026/2027</div>
+      <span class="badge-pill" style="background:#e67e22;color:white;flex-shrink:0">Média</span>
+    </div>
+    <div class="detail-body">
+      <div class="detail-obs">Primeira AGO do condomínio para prestação de contas do primeiro ano, aprovação do orçamento 2027 e demais deliberações previstas no art. 1.350 do Código Civil.</div>
+      <div class="detail-acao">▶ OMA deve convocar a AGO dentro do prazo legal (até jan/2027)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 3 — FINANCEIRO ═══ -->
+<div class="tab-content" id="tab-3">
+  <div style="display:flex;gap:10px;margin:20px 0 14px;align-items:center;flex-wrap:wrap">
+    <div style="font-weight:700;font-size:1rem;flex:1">💰 Financeiro — Condomínio Neo Kazzas Lapa</div>
+    <div class="fin-toggle">
+      <button class="fin-btn active" onclick="switchFin('resumo')">Resumo</button>
+      <button class="fin-btn" onclick="switchFin('analitico')">Analítico</button>
+      <button class="fin-btn" onclick="switchFin('meses')">Mês a Mês</button>
+    </div>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="fin-section active" id="fin-resumo">
+    <div class="grid-5" style="margin-bottom:16px">
+      <div class="card-sm"><div style="font-size:.68rem;color:#718096;margin-bottom:4px">Saldo Total Mai/26</div><div style="font-weight:700;font-size:1rem;color:#27ae60">R$ 74.143,66</div></div>
+      <div class="card-sm"><div style="font-size:.68rem;color:#718096;margin-bottom:4px">Ordinária</div><div style="font-weight:700;font-size:1rem;color:#2563a8">R$ 67.224,07</div></div>
+      <div class="card-sm"><div style="font-size:.68rem;color:#718096;margin-bottom:4px">Fundo de Reserva</div><div style="font-weight:700;font-size:1rem;color:#27ae60">R$ 7.814,19</div></div>
+      <div class="card-sm"><div style="font-size:.68rem;color:#718096;margin-bottom:4px">Consumo (devedor)</div><div style="font-weight:700;font-size:1rem;color:#e74c3c">-R$ 1.932,98</div></div>
+      <div class="card-sm"><div style="font-size:.68rem;color:#718096;margin-bottom:4px">Mat. Implantação</div><div style="font-weight:700;font-size:1rem;color:#27ae60">R$ 1.038,38</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px;font-size:.88rem">📥 Arrecadação Ordinária Mai/26</div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:.78rem"><span style="color:#4a5568">Previsto</span><span style="font-weight:600;color:#2563a8">R$ 95.864,63</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:.78rem"><span style="color:#4a5568">Realizado</span><span style="font-weight:600;color:#27ae60">R$ 78.159,90</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:.78rem"><span style="color:#4a5568">Inadimplência</span><span style="font-weight:600;color:#e74c3c">R$ 35.784,58</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:.78rem"><span style="color:#4a5568">Juros recebidos</span><span style="font-weight:600;color:#27ae60">R$ 3,73</span></div>
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:.78rem"><span style="color:#4a5568">Multas recebidas</span><span style="font-weight:600;color:#27ae60">R$ 188,14</span></div>
+        <div style="background:#fef2f2;border-radius:8px;padding:8px;margin-top:10px">
+          <div style="font-size:.72rem;font-weight:700;color:#e74c3c">Taxa de Inadimplência</div>
+          <div style="font-size:1.3rem;font-weight:700;color:#e74c3c">37,4%</div>
+          <div style="font-size:.68rem;color:#718096">R$ 35.784,58 em aberto</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px;font-size:.88rem">💸 Grupos de Despesa Mai/26</div>
+        <div id="desp-bars"></div>
+        <div style="border-top:2px solid #e2e8f0;padding-top:6px;margin-top:4px;display:flex;justify-content:space-between;font-weight:700;font-size:.82rem">
+          <span>Total</span><span style="color:#e74c3c">R$ 75.532,70</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALÍTICO -->
+  <div class="fin-section" id="fin-analitico">
+    <div style="background:#fff8e1;border:2px solid #f59e0b;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.78rem;color:#92400e;font-weight:600">
+      📋 Créditos = arrecadação dos condôminos. Débitos = despesas pagas pelo condomínio.
+    </div>
+    <!-- CRÉDITOS -->
+    <div class="anal-section credito">
+      <div class="anal-header" style="color:#27ae60;border-bottom-color:#c6f6d5">📥 CRÉDITOS (Arrecadação) — Total: R$ 88.191,92</div>
+      <div style="font-size:.78rem;font-weight:600;margin-bottom:4px">Ordinária — R$ 78.351,77</div>
+      <div class="anal-row"><span>Cotas recebidas no período</span><span>R$ 77.402,80</span></div>
+      <div class="anal-row"><span>Inadimplentes abr/26 que regularizaram</span><span>R$ 365,24</span></div>
+      <div class="anal-row"><span>Juros de mora recebidos</span><span>R$ 3,73</span></div>
+      <div class="anal-row"><span>Multas de mora recebidas</span><span>R$ 188,14</span></div>
+      <div style="font-size:.78rem;font-weight:600;margin-top:10px;margin-bottom:4px">Fundo de Reserva — R$ 3.917,18</div>
+      <div class="anal-row"><span>Cotas FR recebidas no período</span><span>R$ 3.889,31</span></div>
+      <div class="anal-row"><span>Inadimplentes abr/26 que regularizaram</span><span>R$ 18,26</span></div>
+      <div class="anal-row"><span>Juros FR</span><span>R$ 0,18</span></div>
+      <div class="anal-row"><span>Multas FR</span><span>R$ 9,43</span></div>
+      <div style="font-size:.78rem;font-weight:600;margin-top:10px;margin-bottom:4px">Mat. Implantação — R$ 5.922,97</div>
+      <div class="anal-row"><span>Rateio enxoval recebido</span><span>R$ 5.880,83</span></div>
+      <div class="anal-row"><span>Inadimplentes abr/26 que regularizaram</span><span>R$ 27,61</span></div>
+      <div class="anal-row"><span>Juros Mat. Implantação</span><span>R$ 0,28</span></div>
+      <div class="anal-row"><span>Multas Mat. Implantação</span><span>R$ 14,25</span></div>
+      <div style="font-size:.78rem;font-weight:600;margin-top:10px;margin-bottom:4px">Consumo — R$ 0,00</div>
+      <div class="anal-row"><span>Nenhuma arrecadação — será cobrada no boleto jun/26</span><span>R$ 0,00</span></div>
+      <div class="anal-total" style="color:#27ae60"><span>TOTAL CRÉDITOS</span><span>R$ 88.191,92</span></div>
+    </div>
+    <!-- DÉBITOS -->
+    <div class="anal-section debito">
+      <div class="anal-header" style="color:#e74c3c;border-bottom-color:#fde8e8">📤 DÉBITOS (Despesas pagas) — Total: R$ 82.020,86</div>
+      <div class="anal-sub-header" style="color:#2563a8">Conta Ordinária — R$ 75.532,70</div>
+      <div style="font-weight:600;font-size:.75rem;margin:6px 0 4px">Terceirização — R$ 51.729,38</div>
+      <div class="anal-row"><span>FortServ — Portaria ABR/26 (ND.17264)</span><span>R$ 23.433,71</span></div>
+      <div class="anal-row"><span>FortServ — Portaria MAR/26 (ND.17248)</span><span>R$ 1.511,85</span></div>
+      <div class="anal-row"><span>FortServ — Zeladoria/Limpeza ABR/26 (ND.17238)</span><span>R$ 25.160,55</span></div>
+      <div class="anal-row"><span>FortServ — Zeladoria/Limpeza MAR/26 (ND.17222)</span><span>R$ 1.623,27</span></div>
+      <div style="font-weight:600;font-size:.75rem;margin:8px 0 4px">Manutenção — R$ 3.572,97</div>
+      <div class="anal-row"><span>HFX Assessoria — Obras (NF.3315)</span><span>R$ 2.300,00</span></div>
+      <div class="anal-row"><span>Atlas — Elevador MAI/26 complemento (NF.127822)</span><span>R$ 18,50</span></div>
+      <div class="anal-row"><span>Atlas — Elevador MAI/26 (NF.127890)</span><span>R$ 554,47</span></div>
+      <div class="anal-row"><span>JF Tecnologia — Licença controle acesso (NF.4981)</span><span>R$ 700,00</span></div>
+      <div style="font-weight:600;font-size:.75rem;margin:8px 0 4px">Conservação Predial — R$ 3.019,00</div>
+      <div class="anal-row"><span>Ronivaldo — Fechadura portão (NF.265)</span><span>R$ 350,00</span></div>
+      <div class="anal-row"><span>Ronivaldo — Câmera (NF.264)</span><span>R$ 950,00</span></div>
+      <div class="anal-row"><span>Paulo Roberto — Descarte entulhos</span><span>R$ 450,00</span></div>
+      <div class="anal-row"><span>Ronivaldo — Roteador WiFi (NF.266)</span><span>R$ 600,00</span></div>
+      <div class="anal-row"><span>Kalunga — Pacote Office</span><span>R$ 449,00</span></div>
+      <div class="anal-row"><span>Ana Lucia — Chaveiro (NF.639)</span><span>R$ 220,00</span></div>
+      <div style="font-weight:600;font-size:.75rem;margin:8px 0 4px">Material de Consumo — R$ 211,63</div>
+      <div class="anal-row"><span>Status Pro — Material de limpeza (NF.62691)</span><span>R$ 211,63</span></div>
+      <div style="font-weight:600;font-size:.75rem;margin:8px 0 4px">Administrativo — R$ 9.576,80</div>
+      <div class="anal-row"><span>OMA — Honorários administração MAI/2026</span><span>R$ 4.576,80</span></div>
+      <div class="anal-row"><span>PR Gestão — Honorários Síndico MAI/26 (NF.901)</span><span>R$ 5.000,00</span></div>
+      <div style="font-weight:600;font-size:.75rem;margin:8px 0 4px">Despesas Operacionais — R$ 7.422,92</div>
+      <div class="anal-row"><span>Gestão de Recebimentos</span><span>R$ 1.010,80</span></div>
+      <div class="anal-row"><span>Reembolso despesas NRO.131697</span><span>R$ 785,00</span></div>
+      <div class="anal-row"><span>Tokio Marine — Seguro predial PARC.1/6</span><span>R$ 1.431,68</span></div>
+      <div class="anal-row"><span>Cartório Uniproof</span><span>R$ 429,27</span></div>
+      <div class="anal-row"><span>Reembolso Elab/Controle NFs</span><span>R$ 97,17</span></div>
+      <div class="anal-row"><span>Reembolso gestão tributos</span><span>R$ 150,00</span></div>
+      <div class="anal-row"><span>Emissão certificado digital</span><span>R$ 970,00</span></div>
+      <div class="anal-row"><span>MAED — Receita Federal MAR/2026</span><span>R$ 100,00</span></div>
+      <div class="anal-row"><span>Gestão eSocial CNPJ</span><span>R$ 192,00</span></div>
+      <div class="anal-row"><span>Inscrição 1º Estabelecimento SRF (CNPJ)</span><span>R$ 970,00</span></div>
+      <div class="anal-row"><span>DCTF-Web</span><span>R$ 92,00</span></div>
+      <div class="anal-row"><span>Representação reunião informal 28/04</span><span>R$ 520,00</span></div>
+      <div class="anal-row"><span>Condocria — Projeto FAT PARC.1/4 (NF.193)</span><span>R$ 675,00</span></div>
+      <div class="anal-sub-header" style="color:#e67e22">Conta Consumo — R$ 1.932,98</div>
+      <div class="anal-row"><span>Sabesp — Água ABRIL/2026 — 28m³</span><span>R$ 1.199,42</span></div>
+      <div class="anal-row"><span>Comgás — Gás MAI/26 — 20.995m³</span><span>R$ 288,57</span></div>
+      <div class="anal-row"><span>Comgás — Gás MAI/26 — 8.589m³</span><span>R$ 186,13</span></div>
+      <div class="anal-row"><span>Comgás — Gás MAI/26 — 18.132m³</span><span>R$ 258,86</span></div>
+      <div class="anal-sub-header" style="color:#27ae60">Conta Mat. Implantação (débitos) — R$ 4.555,18</div>
+      <div class="anal-row"><span>JF Projetos — Equip. controle facial PARC.1/3 (NF.208)</span><span>R$ 2.603,33</span></div>
+      <div class="anal-row"><span>JF Projetos — Instalação controle facial PARC.1/3 (NF.94)</span><span>R$ 1.636,66</span></div>
+      <div class="anal-row"><span>Paulo Roberto — Escada e mini compressor (NF.14055)</span><span>R$ 315,19</span></div>
+      <div class="anal-total" style="color:#e74c3c;border-top:2px solid #fde8e8;padding-top:10px;margin-top:4px"><span>TOTAL DÉBITOS</span><span>R$ 82.020,86</span></div>
+    </div>
+    <!-- CONFERÊNCIA -->
+    <div class="conferencia">
+      <div style="font-weight:700;margin-bottom:10px;font-size:.9rem">✅ Conferência Final</div>
+      <div class="conf-row"><span style="color:rgba(255,255,255,.85)">Saldo anterior (30/04/2026)</span><span style="color:#93c5fd">R$ 67.972,60</span></div>
+      <div class="conf-row"><span style="color:rgba(255,255,255,.85)">(+) Total Créditos</span><span style="color:#86efac">R$ 88.191,92</span></div>
+      <div class="conf-row"><span style="color:rgba(255,255,255,.85)">(-) Total Débitos</span><span style="color:#fca5a5">R$ 82.020,86</span></div>
+      <div class="conf-row bold"><span style="color:rgba(255,255,255,.85)">= SALDO ATUAL (31/05/2026)</span><span style="color:#4ade80">R$ 74.143,66</span></div>
+      <div class="conf-obs">⚠️ FortServ MAR/26 (R$3.135,12) pago em mai/26 — solicitar à OMA justificativa da competência.</div>
+    </div>
+  </div>
+
+  <!-- MÊS A MÊS -->
+  <div class="fin-section" id="fin-meses">
+    <!-- Gráfico -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:700;margin-bottom:14px;font-size:.88rem">📈 Evolução do Saldo Total</div>
+      <div class="chart-wrap" id="chart-wrap" style="height:200px"></div>
+    </div>
+    <!-- ABR -->
+    <div class="mes-card" style="border-top-color:#e67e22">
+      <div class="mes-card-header">
+        <div class="mes-title">Abril/2026</div>
+        <span class="mes-status-badge" style="background:#fef5ec;color:#e67e22">Parcial</span>
+      </div>
+      <div class="mes-note">Primeiro boleto com vencimento excepcional em 20/04/2026. Dados parciais — saldo final confirmado como saldo anterior de mai/26 no balancete.</div>
+      <table class="mes-table">
+        <thead><tr><th>Conta</th><th>Previsto</th><th>Arrecadado</th><th>Despesas</th><th>Saldo</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Ordinária</td><td style="color:#4a5568">R$ 95.864,63</td><td style="color:#27ae60">—</td><td style="color:#e74c3c">—</td><td style="font-weight:700;color:#27ae60">R$ 64.405,00</td></tr>
+          <tr><td style="font-weight:600">Fundo de Reserva</td><td style="color:#4a5568">R$ 4.793,20</td><td style="color:#27ae60">—</td><td style="color:#e74c3c">—</td><td style="font-weight:700;color:#27ae60">R$ 3.897,01</td></tr>
+          <tr><td style="font-weight:600">Mat. Implantação</td><td style="color:#4a5568">—</td><td style="color:#27ae60">—</td><td style="color:#e74c3c">—</td><td style="font-weight:700;color:#e74c3c">-R$ 329,41</td></tr>
+        </tbody>
+      </table>
+      <div class="destaques-box">
+        <div class="destaques-label">Destaques do mês</div>
+        <div class="destaque-item">• 1ª cota condominial (vencimento excepcional 20/04)</div>
+        <div class="destaque-item">• FortServ MAR/26 referência pago: R$3.135,12</div>
+        <div class="destaque-item">• Condomínio instalado em 30/03 — primeiro mês operacional</div>
+      </div>
+    </div>
+    <!-- MAI -->
+    <div class="mes-card" style="border-top-color:#27ae60">
+      <div class="mes-card-header">
+        <div class="mes-title">Maio/2026</div>
+        <span class="mes-status-badge" style="background:#edf9f1;color:#27ae60">Fechado</span>
+      </div>
+      <div class="mes-note">Balancete disponível. Números exatos conforme demonstrativo OMA de 29/05/2026.</div>
+      <table class="mes-table">
+        <thead><tr><th>Conta</th><th>Previsto</th><th>Arrecadado</th><th>Despesas</th><th>Saldo</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Ordinária</td><td>R$ 95.864,63</td><td style="color:#27ae60">R$ 78.159,90</td><td style="color:#e74c3c">R$ 75.532,70</td><td style="font-weight:700;color:#27ae60">R$ 67.224,07</td></tr>
+          <tr><td style="font-weight:600">Fundo de Reserva</td><td>R$ 4.793,20</td><td style="color:#27ae60">R$ 3.917,18</td><td style="color:#e74c3c">—</td><td style="font-weight:700;color:#27ae60">R$ 7.814,19</td></tr>
+          <tr><td style="font-weight:600">Consumo</td><td>—</td><td>—</td><td style="color:#e74c3c">R$ 1.932,98</td><td style="font-weight:700;color:#e74c3c">-R$ 1.932,98</td></tr>
+          <tr><td style="font-weight:600">Mat. Implantação</td><td>—</td><td style="color:#27ae60">R$ 5.922,97</td><td style="color:#e74c3c">R$ 4.555,18</td><td style="font-weight:700;color:#27ae60">R$ 1.038,38</td></tr>
+        </tbody>
+      </table>
+      <div class="inadimpl-box">
+        <span>⚠️</span>
+        <div><div style="font-size:.72rem;font-weight:700;color:#e74c3c">Inadimplência Ordinária</div><div style="font-size:.85rem;font-weight:700;color:#e74c3c">R$ 35.784,58 (37,4%)</div></div>
+      </div>
+      <div class="destaques-box">
+        <div class="destaques-label">Destaques do mês</div>
+        <div class="destaque-item">• Inadimplência: R$35.784,58 na ordinária (37,4%)</div>
+        <div class="destaque-item">• Sabesp 1ª fatura: R$1.199,42 (abr/26 — 28m³)</div>
+        <div class="destaque-item">• Comgás 1ª fatura: R$733,56</div>
+        <div class="destaque-item">• Seguro Tokio Marine parc.1/6: R$1.431,68</div>
+        <div class="destaque-item">• Cert. digital + CNPJ: R$970,00</div>
+      </div>
+    </div>
+    <!-- JUN -->
+    <div class="mes-card" style="border-top-color:#2563a8">
+      <div class="mes-card-header">
+        <div class="mes-title">Junho/2026</div>
+        <span class="mes-status-badge" style="background:#eff6ff;color:#2563a8">Previsto</span>
+      </div>
+      <div class="mes-note">Boleto vence 10/06/2026. Dados do comunicado OMA de 28/05/2026.</div>
+      <table class="mes-table">
+        <thead><tr><th>Conta</th><th>Previsto</th><th>Arrecadado</th><th>Despesas</th><th>Saldo</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Ordinária</td><td>R$ 95.864,63</td><td style="color:#a0aec0">—</td><td style="color:#a0aec0">—</td><td style="color:#a0aec0">—</td></tr>
+          <tr><td style="font-weight:600">Fundo de Reserva</td><td>R$ 4.793,20</td><td style="color:#a0aec0">—</td><td style="color:#a0aec0">—</td><td style="color:#a0aec0">—</td></tr>
+          <tr><td style="font-weight:600">Consumo</td><td>—</td><td style="color:#a0aec0">—</td><td style="color:#e74c3c">R$ 1.932,98</td><td style="color:#a0aec0">—</td></tr>
+        </tbody>
+      </table>
+      <div class="destaques-box">
+        <div class="destaques-label">Destaques do mês</div>
+        <div class="destaque-item">• Consumo mai/26 incluído: Sabesp + Comgás = R$1.932,98</div>
+        <div class="destaque-item">• Enel: ainda sem fatura</div>
+        <div class="destaque-item">• JF Projetos controle facial parc.2/3</div>
+        <div class="destaque-item">• Tokio Marine seguro parc.2/6: R$1.431,68</div>
+        <div class="destaque-item">• Prazo sensores antiesmagamento portões ~jul/26</div>
+      </div>
+    </div>
+    <div class="obs-box">
+      <div style="font-weight:700;margin-bottom:10px;font-size:.9rem">📌 Observações para o Conselho</div>
+      <div class="obs-item">1. Abril/26 não tem balancete completo — apenas saldo final confirmado pelo balancete de mai/26.</div>
+      <div class="obs-item">2. Lançamentos FortServ MAR/26 (R$3.135,12) pagos em mai/26 — solicitar à OMA esclarecimento.</div>
+      <div class="obs-item">3. Enel sem fatura: quando chegar pode incluir retroativo desde mar/26 — manter provisão no caixa.</div>
+      <div class="obs-item">4. A partir de jun/26 os consumos passam a compor os boletos mensais.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 4 — CONTRATOS ═══ -->
+<div class="tab-content" id="tab-4">
+  <div class="grid-5" style="margin:20px 0 16px">
+    <div class="card-sm"><div style="font-size:.68rem;color:#718096">Total mensal fixo</div><div style="font-weight:700;font-size:1.1rem;color:#e74c3c">R$ 83.153,19</div><div style="font-size:.65rem;color:#a0aec0">FortServ+OMA+Atlas+HFX+JFT+Sind.</div></div>
+    <div class="card-sm"><div style="font-size:.68rem;color:#718096">Previsão orçamentária</div><div style="font-weight:700;font-size:1.1rem;color:#2563a8">R$ 100.657,23</div><div style="font-size:.65rem;color:#a0aec0">Aprovada mar/26</div></div>
+    <div class="card-sm"><div style="font-size:.68rem;color:#718096">Terceirização</div><div style="font-weight:700;font-size:1.1rem;color:#e67e22">R$ 64.353,19</div><div style="font-size:.65rem;color:#e74c3c">64,4% do orçamento</div></div>
+  </div>
+  <div id="contratos-list"></div>
+</div>
+
+<!-- ═══ TAB 5 — DOCUMENTOS ═══ -->
+<div class="tab-content" id="tab-5">
+  <div style="font-weight:700;font-size:1rem;color:#1a202c;margin:20px 0 14px">📄 13 documentos analisados</div>
+  <div id="docs-list"></div>
+</div>
+
+<!-- MODAL CARD DETAIL -->
+<div class="overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div class="modal-nota" id="modal-nota"></div>
+    <div class="modal-tags" id="modal-tags"></div>
+    <div class="modal-move-label">MOVER PARA</div>
+    <div class="modal-move-btns" id="modal-move-btns"></div>
+    <div class="modal-footer"><button class="btn-close" onclick="closeModal()">Fechar</button></div>
+  </div>
+</div>
+
+<!-- MODAL ADD -->
+<div class="overlay hidden" id="add-overlay">
+  <div class="modal">
+    <h3>＋ Novo tema</h3>
+    <div class="form-field"><label class="form-label">Título *</label><input class="form-input" id="f-titulo"></div>
+    <div class="form-field"><label class="form-label">Responsável</label><input class="form-input" id="f-resp"></div>
+    <div class="form-field"><label class="form-label">Categoria</label>
+      <select class="form-select" id="f-cat">
+        <option>Jurídico</option><option>Administrativo</option><option>Obras</option>
+        <option>Segurança</option><option>Fornecedores</option><option>Ambiental</option>
+      </select>
+    </div>
+    <div class="form-field"><label class="form-label">Status</label>
+      <select class="form-select" id="f-status"><option>Pendente</option><option>Em andamento</option><option>Concluído</option></select>
+    </div>
+    <div class="form-field"><label class="form-label">Prioridade</label>
+      <select class="form-select" id="f-prio"><option>URGENTE</option><option selected>Alta</option><option>Média</option><option>Baixa</option></select>
+    </div>
+    <div class="form-field"><label class="form-label">Observação</label><textarea class="form-textarea" id="f-nota" rows="3"></textarea></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeAdd()">Cancelar</button>
+      <button class="btn-save" onclick="saveCard()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DADOS ──
+const STATUS_CFG = {
+  "Pendente":     { color:"#e74c3c", bg:"#fdf0ef", border:"#f5a5a0", emoji:"🔴" },
+  "Em andamento": { color:"#e67e22", bg:"#fef5ec", border:"#f7c18a", emoji:"🟡" },
+  "Concluído":    { color:"#27ae60", bg:"#edf9f1", border:"#82d9a0", emoji:"🟢" },
+};
+const PRIO_CFG = {
+  "URGENTE":{ bg:"#7b1fa2", color:"white" },
+  "Alta":   { bg:"#fde8e8", color:"#e74c3c" },
+  "Média":  { bg:"#fef3e2", color:"#e67e22" },
+  "Baixa":  { bg:"#e8f0fe", color:"#3498db" },
+};
+const COLS = ["Pendente","Em andamento","Concluído"];
+const CATS = ["Todos","Jurídico","Administrativo","Obras","Segurança","Fornecedores","Ambiental"];
+const TIPO_COR = { "Administrativo":"#3498db","Portaria":"#e74c3c","Limpeza":"#27ae60","Manutenção":"#e67e22","Engenharia":"#9b59b6","Tecnologia":"#1abc9c","Equipamento":"#f39c12","Seguro":"#2c3e50","Sindicatura":"#7f8c8d" };
+const DOC_COR  = { "Jurídico":"#7b1fa2","Assembleia":"#1565c0","Financeiro":"#2e7d32","Contrato":"#e65100","Comunicado":"#0277bd","Obras":"#4e342e","Governança":"#37474f","Administrativo":"#1976d2" };
+
+let cards = [
+  { id:1,  titulo:"🚨 Alarme de Incêndio NÃO FUNCIONAL", cat:"Segurança", status:"Pendente", prioridade:"URGENTE", resp:"Síndico / PR Gestão", nota:"Sistema de alarme de incêndio inoperante. Risco legal e de segurança. Ação IMEDIATA. Item pressurização/alarme previsto na previsão orçamentária (R$600/mês) — verificar se contrato cobre." },
+  { id:99, titulo:"🚨 Elevadores — travamentos e paradas bruscas recorrentes", cat:"Segurança", status:"Pendente", prioridade:"URGENTE", resp:"Síndico / Atlas", nota:"Elevadores apresentando travamentos e paradas bruscas com recorrência. Risco de segurança. Acionar Atlas imediatamente (contrato R$6.000/mês). Registrar ocorrências com data/hora/andar para embasar cobrança de SLA." },
+  { id:2,  titulo:"CNPJ — Transferência de contratos", cat:"Administrativo", status:"Em andamento", prioridade:"Alta", resp:"Síndico / OMA", nota:"✅ CNPJ obtido: 66.585.690/0001-04. Transferir contratos da SPE: Enel (sem fatura), Sabesp (faturando), Comgás (faturando), Atlas (elevadores)." },
+  { id:3,  titulo:"Aprovação do Regimento Interno", cat:"Jurídico", status:"Pendente", prioridade:"Alta", resp:"Conselho", nota:"TOP 1 — Pauta Assembleia. Rascunho a ser elaborado e submetido à votação." },
+  { id:4,  titulo:"Sistema de câmeras — ampliação e regulamentação", cat:"Segurança", status:"Em andamento", prioridade:"Alta", resp:"Síndico / Conselho", nota:"TOP 2 — Pauta Assembleia. Câmera instalada (R$950). Ampliar cobertura e formalizar política LGPD." },
+  { id:5,  titulo:"Seguro Predial — revisão de cobertura", cat:"Jurídico", status:"Em andamento", prioridade:"Alta", resp:"Síndico", nota:"Tokio Marine contratado (R$1.431,68 parc.1/6). Verificar adequação à convenção (art.1.346 CC)." },
+  { id:6,  titulo:"Transferência contratos SPE → CNPJ", cat:"Administrativo", status:"Em andamento", prioridade:"Alta", resp:"Síndico / OMA", nota:"Energia (Enel sem fatura), água (Sabesp), gás (Comgás), elevadores (Atlas) — todos precisam migrar." },
+  { id:7,  titulo:"Desdobro fiscal e individualização do IPTU", cat:"Jurídico", status:"Pendente", prioridade:"Média", resp:"Kallas / Prefeitura", nota:"Kallas assumiu IPTU global durante implantação. Após desdobro cada unidade terá inscrição própria." },
+  { id:8,  titulo:"Relatório ambiental — TCA 348/2023 (16 árvores)", cat:"Ambiental", status:"Pendente", prioridade:"Média", resp:"Síndico", nota:"Prazo: a cada 2 anos à Secretaria do Verde. Qualquer intervenção nas árvores exige autorização." },
+  { id:9,  titulo:"Padronização envidraçamento de sacadas", cat:"Obras", status:"Concluído", prioridade:"Alta", resp:"Conselho / Síndico", nota:"✅ DEFINIDO EM ASSEMBLEIA. Vidro Laminado Incolor 10/12mm, alumínio PRETO. ✅ Aprovado Corpo de Bombeiros (IT-09/2025). Moradores podem contratar empresa de sua escolha seguindo o padrão." },
+  { id:10, titulo:"Película G5 nas janelas — padronização", cat:"Obras", status:"Em andamento", prioridade:"Alta", resp:"Conselho / Síndico", nota:"✅ DEFINIDO EM ASSEMBLEIA. Película incolor/transparente G5 aprovada. Películas escuras/fumê PROIBIDAS. Consulta prévia obrigatória." },
+  { id:11, titulo:"Instalação sensores antiesmagamento portões", cat:"Obras", status:"Pendente", prioridade:"Alta", resp:"Síndico", nota:"Obrigação contratual FortServ (cláusula 5.8). Prazo ~jul/26." },
+  { id:12, titulo:"Cadastro de moradores e veículos", cat:"Administrativo", status:"Em andamento", prioridade:"Alta", resp:"OMA / Portaria", nota:"Sistema de controle facial JF Projetos instalado (R$2.603,33 parc 1/3). FortServ responsável portaria 24h." },
+  { id:13, titulo:"Vistoria de pendências com a Kallas", cat:"Obras", status:"Em andamento", prioridade:"Alta", resp:"Conselho", nota:"HFX Assessoria contratada (R$2.300/mês) para acompanhamento de obras e documentos." },
+  { id:14, titulo:"Enxoval do condomínio — parcelamento 12x", cat:"Administrativo", status:"Em andamento", prioridade:"Média", resp:"OMA", nota:"12 parcelas de ~R$24,65/unidade. Itens: proteção elevadores, tapetes, lixeiras, quadros aviso, computador portaria." },
+  { id:15, titulo:"Assembleia de Instalação do Condomínio", cat:"Administrativo", status:"Concluído", prioridade:"Alta", resp:"Kallas / OMA", nota:"30/03/2026 via Zoom. Ata registrada em cartório. Reg. 5.498.716 em 27/04/2026." },
+  { id:16, titulo:"Eleição Síndico, Subsíndico e Conselho", cat:"Administrativo", status:"Concluído", prioridade:"Alta", resp:"Assembleia", nota:"Síndico: PR Gestão (Paulo Ignacio). Subsíndico: José Costa (Ap.1804). Conselho: Jacilene Santos (1202), Ricardo Marques (1401), Tarcísio Torres (2212)." },
+  { id:17, titulo:"Contratação Administradora OMA", cat:"Administrativo", status:"Concluído", prioridade:"Alta", resp:"Síndico", nota:"Contrato 25/03/2026. R$4.800/mês + reembolsos. Vigência inicial 12 meses." },
+  { id:18, titulo:"Contratação FortServ — Portaria 24h", cat:"Fornecedores", status:"Concluído", prioridade:"Alta", resp:"Síndico", nota:"1º Aditivo 28/04/2026: +Porteiro 44h = R$34.198,78/mês. Fidelização 12 meses." },
+  { id:19, titulo:"Contratação FortServ — Limpeza e Zeladoria", cat:"Fornecedores", status:"Concluído", prioridade:"Alta", resp:"Síndico", nota:"R$30.154,41/mês. +Kit Vap e Enceradeira (comodato). Fidelização 12 meses." },
+  { id:20, titulo:"Instalação câmera, roteador WiFi e fechadura", cat:"Segurança", status:"Concluído", prioridade:"Média", resp:"Ronivaldo", nota:"Câmera R$950 + roteador R$600 + fechadura portão R$350. Mai/26." },
+  { id:21, titulo:"Certificado digital e CNPJ obtido", cat:"Administrativo", status:"Concluído", prioridade:"Alta", resp:"OMA", nota:"Certificado digital R$970. CNPJ: 66.585.690/0001-04." },
+];
+
+const CONTRATOS = [
+  { nome:"OMA — Administração Condominial", tipo:"Administrativo", valor:"R$ 4.800,00", inicio:"30/03/2026", vigencia:"12 meses + indeterminado", reajuste:"IGP-M/IPCA/Seecovi (maior)", alerta:"13ª mensalidade cobrada em dezembro.", obs:"+ reembolsos: boleto R$3,80/un, material adm R$2/un, gestão tributos R$150, site/app R$199/mês" },
+  { nome:"FortServ — Portaria 24h + Porteiro 44h", tipo:"Portaria", valor:"R$ 34.198,78", inicio:"14/04/2026 (adit. 28/04)", vigencia:"12 meses fidelização", reajuste:"Dissídio jan/2027 (SINDEEPRES)", alerta:"Multa rescisão antecipada: 30% parcelas vincendas.", obs:"Posto portaria 24h + porteiro diurno 44h 6x1 + 2 celulares + 3 rádios HT (comodato)" },
+  { nome:"FortServ — Limpeza e Zeladoria", tipo:"Limpeza", valor:"R$ 30.154,41", inicio:"14/04/2026 (adit. 28/04)", vigencia:"12 meses fidelização", reajuste:"Dissídio jan/2027 (SINDEEPRES)", alerta:"Multa rescisão antecipada: 30% parcelas vincendas.", obs:"Zelador II + aux. limpeza c/acúmulo + 2 aux. limpeza + Kit Vap + Enceradeira (comodato)" },
+  { nome:"Atlas — Manutenção 4 Elevadores", tipo:"Manutenção", valor:"R$ 6.000,00", inicio:"abr/2026", vigencia:"Indeterminado", reajuste:"Conforme contrato", alerta:"", obs:"Mai/26: NF.127890 R$554,47 + complemento R$18,50." },
+  { nome:"HFX Assessoria — Acompanhamento Obras", tipo:"Engenharia", valor:"R$ 2.300,00", inicio:"mai/2026", vigencia:"A definir", reajuste:"—", alerta:"", obs:"Análise de documentos e acompanhamento de obras com a Kallas" },
+  { nome:"JF Tecnologia — Software Controle de Acesso", tipo:"Tecnologia", valor:"R$ 700,00", inicio:"mai/2026", vigencia:"A definir", reajuste:"—", alerta:"", obs:"Licença mensal sistema controle de acesso — NF.4981" },
+  { nome:"JF Projetos — Equipamento Controle Facial", tipo:"Equipamento", valor:"R$ 4.240,00", inicio:"mai/2026", vigencia:"3 parcelas", reajuste:"—", alerta:"", obs:"Equip. R$2.603,33 + instalação R$1.636,67 × 3 parcelas" },
+  { nome:"Tokio Marine — Seguro Predial", tipo:"Seguro", valor:"R$ 1.431,68", inicio:"mai/2026", vigencia:"6 parcelas", reajuste:"Renovação anual", alerta:"Seguro obrigatório — art. 1.346 CC.", obs:"Total ~R$8.590. Parcela 1/6 em mai/26." },
+  { nome:"PR Gestão — Sindicatura Profissional", tipo:"Sindicatura", valor:"R$ 5.000,00", inicio:"31/03/2026", vigencia:"31/03/2028", reajuste:"Conforme assembleia", alerta:"", obs:"Paulo Ignacio (adm.) + Fernando Papa (operacional). CNPJ 26.211.440/0001-81" },
+];
+
+const DOCS = [
+  { titulo:"Convenção do Condomínio", tipo:"Jurídico", data:"27/04/2026", status:"✅ Registrada", obs:"Registrada 10º RI SP. 140 páginas. Hash: A2DBAC38-756D-4A1C-985C-95D9FF1981D9.", alerta:"" },
+  { titulo:"Ata de Instalação do Condomínio", tipo:"Assembleia", data:"30/03/2026", status:"✅ Registrada", obs:"Reg. 5.498.716 em 27/04/2026. Protocolo 859.625. 10 itens de pauta.", alerta:"" },
+  { titulo:"Previsão Orçamentária (Anexo I)", tipo:"Financeiro", data:"30/03/2026", status:"✅ Aprovada", obs:"Despesas ordinárias: R$95.864,03/mês. Fundo de Reserva 5%: R$4.793,20/mês. Total: R$100.657,23/mês. Não inclui energia, água e gás.", alerta:"⚠️ Aditivo portaria elevou custo em R$6.187/mês — revisão orçamentária recomendada." },
+  { titulo:"Quadro de Rateio (Anexo I)", tipo:"Financeiro", data:"30/03/2026", status:"✅ Aprovado", obs:"293 unidades. Rateio por fração ideal. Vagas cobertas: R$45,32. Vagas moto: R$9,16.", alerta:"" },
+  { titulo:"CNPJ Condomínio", tipo:"Administrativo", data:"mai/2026", status:"✅ Obtido", obs:"CNPJ: 66.585.690/0001-04. Permite transferência formal de contratos da SPE.", alerta:"⚠️ Contratos ainda precisam ser migrados da SPE." },
+  { titulo:"Contrato OMA — Administração", tipo:"Contrato", data:"25/03/2026", status:"✅ Assinado", obs:"R$4.800/mês + reembolsos variáveis. 13ª mensalidade em dezembro. Reajuste anual.", alerta:"" },
+  { titulo:"Contrato FortServ — Portaria + 1º Aditivo", tipo:"Contrato", data:"14/04 + 28/04/2026", status:"✅ Assinado", obs:"Original R$28.011,75/mês. Aditivo +porteiro = R$34.198,78/mês.", alerta:"⚠️ Fidelização 12 meses — multa 30% parcelas vincendas." },
+  { titulo:"Contrato FortServ — Limpeza + 1º Aditivo", tipo:"Contrato", data:"14/04 + 28/04/2026", status:"✅ Assinado", obs:"R$30.154,41/mês. Kit Vap + Enceradeira em comodato.", alerta:"⚠️ Fidelização 12 meses — multa 30% parcelas vincendas." },
+  { titulo:"Comunicado — Película G5", tipo:"Comunicado", data:"29/04/2026", status:"✅ Publicado", obs:"Películas escuras PROIBIDAS. G5 incolor PERMITIDA. Consulta prévia obrigatória.", alerta:"✅ Decisão de Assembleia." },
+  { titulo:"Comunicado — Composição Boleto Jun/26", tipo:"Financeiro", data:"28/05/2026", status:"✅ Publicado", obs:"Vence 10/06/2026. Inclui: ordinária + fundo de reserva + enxoval 12x + consumos (Sabesp R$1.199,42 + Comgás R$733,56). Enel sem fatura.", alerta:"⚠️ Enel sem fatura — risco de cobrança retroativa." },
+  { titulo:"Envidraçamento de Sacadas — Padrão", tipo:"Obras", data:"2026", status:"✅ Aprovado CB", obs:"Vidro Laminado Incolor 10/12mm, alumínio PRETO. Aprovado pelo Corpo de Bombeiros (IT-09/2025). Moradores podem contratar empresa de sua preferência seguindo o padrão. ART/RRT obrigatório.", alerta:"✅ Instalações podem prosseguir." },
+  { titulo:"Balancete — Mai/2026", tipo:"Financeiro", data:"29/05/2026", status:"✅ Disponível", obs:"Ordinária: R$67.224,07. Fundo Reserva: R$7.814,19. Consumo: -R$1.932,98. Mat. Implantação: R$1.038,38. Saldo total: R$74.143,66.", alerta:"⚠️ Inadimplência mai/26: R$35.784,58 (37,4%)." },
+  { titulo:"Cartilha Atribuições Legais (OMA)", tipo:"Governança", data:"mai/2026", status:"✅ Publicada", obs:"Síndico: decide e responde (art.1.348 CC). Conselho: fiscaliza e emite pareceres (art.1.356 CC). Administradora: executa sob orientação do síndico.", alerta:"" },
+];
+
+// ── STATE ──
+let currentCat = "Todos";
+let dragId = null;
+let editingCard = null;
+
+// ── INIT ──
+function init() {
+  renderKPIs();
+  renderCatFilters();
+  renderKanban();
+  renderDespBars();
+  renderContratos();
+  renderDocs();
+  renderChart();
+}
+
+function renderKPIs() {
+  const urgentes = cards.filter(c => c.prioridade==="URGENTE" && c.status!=="Concluído");
+  const concluidos = cards.filter(c=>c.status==="Concluído").length;
+  const pct = Math.round(concluidos/cards.length*100);
+  document.getElementById("urgentes-count").textContent = urgentes.length + " ativas";
+  document.getElementById("progress-bar").style.width = pct+"%";
+  document.getElementById("progress-pct").textContent = pct+"% concluído";
+  document.getElementById("progress-sub").textContent = concluidos+" de "+cards.length+" temas";
+  const data = [
+    { label:"Total de temas", val:cards.length, emoji:"📋", color:"#2563a8" },
+    { label:"Pendentes", val:cards.filter(c=>c.status==="Pendente").length, emoji:"🔴", color:"#e74c3c" },
+    { label:"Em andamento", val:cards.filter(c=>c.status==="Em andamento").length, emoji:"🟡", color:"#e67e22" },
+    { label:"Concluídos", val:concluidos, emoji:"🟢", color:"#27ae60" },
+    { label:"Emergenciais", val:urgentes.length, emoji:"🚨", color:"#7b1fa2" },
+  ];
+  document.getElementById("kpi-grid").innerHTML = data.map(s =>
+    `<div class="kpi" style="border:2px solid ${s.color}20">
+      <div class="kpi-val" style="color:${s.color}">${s.emoji} ${s.val}</div>
+      <div class="kpi-label">${s.label}</div>
+    </div>`
+  ).join("");
+}
+
+function renderCatFilters() {
+  document.getElementById("cat-filters").innerHTML = CATS.map(c =>
+    `<button class="filter-btn ${c===currentCat?'active':''}" onclick="setcat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function setcat(c) { currentCat=c; renderCatFilters(); renderKanban(); }
+
+function renderKanban() {
+  const q = document.getElementById("kanban-search").value.toLowerCase();
+  const filtered = cards.filter(c =>
+    (currentCat==="Todos"||c.cat===currentCat) &&
+    (!q||c.titulo.toLowerCase().includes(q)||(c.nota||"").toLowerCase().includes(q))
+  );
+  const html = COLS.map(col => {
+    const cfg = STATUS_CFG[col];
+    const colCards = filtered.filter(c=>c.status===col);
+    const colKey = col.replace(/ /g,"_");
+    const cardsHtml = colCards.length===0
+      ? `<div class="col-empty">Nenhum tema</div>`
+      : colCards.map(card => {
+          const pc = PRIO_CFG[card.prioridade]||PRIO_CFG["Média"];
+          const isU = card.prioridade==="URGENTE";
+          const nota = (card.nota||"").length>110 ? card.nota.substring(0,110)+"..." : (card.nota||"");
+          const moveBtns = COLS.filter(s=>s!==col).map(s =>
+            `<button class="move-btn" style="border-color:${STATUS_CFG[s].border};background:${STATUS_CFG[s].bg};color:${STATUS_CFG[s].color}" onclick="event.stopPropagation();moveCard(${card.id},'${s}')">→ ${s}</button>`
+          ).join("");
+          return `<div class="k-card ${isU?'urgent':''}" draggable="true"
+            ondragstart="dragId=${card.id}" ondragend="dragId=null"
+            onclick="openModal(${card.id})">
+            <div class="k-card-top">
+              <span class="k-card-title ${isU?'urgent-text':''}">${card.titulo}</span>
+              <span class="prio-badge" style="background:${pc.bg};color:${pc.color}">${card.prioridade}</span>
+            </div>
+            <div class="k-card-tags">
+              <span class="tag-cat">${card.cat}</span>
+              ${card.resp?`<span class="tag-resp">👤 ${card.resp}</span>`:""}
+            </div>
+            ${nota?`<div class="k-card-nota">${nota}</div>`:""}
+            <div class="k-card-actions">${moveBtns}</div>
+          </div>`;
+        }).join("");
+    return `<div class="kanban-col" id="col-${colKey}"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="dropCard('${col}',this)">
+      <div class="col-header">
+        <span>${cfg.emoji}</span>
+        <span class="col-title" style="color:${cfg.color}">${col}</span>
+        <span class="col-count" style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.border}">${colCards.length}</span>
+      </div>
+      <div class="col-body">${cardsHtml}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("kanban-cols").innerHTML = html;
+}
+
+function dropCard(col, el) {
+  el.classList.remove("drag-over");
+  if(dragId) { moveCard(dragId, col); dragId=null; }
+}
+function moveCard(id, status) {
+  cards = cards.map(c => c.id===id ? {...c, status} : c);
+  renderKPIs(); renderKanban();
+}
+
+function openModal(id) {
+  const card = cards.find(c=>c.id===id);
+  if(!card) return;
+  editingCard = id;
+  document.getElementById("modal-title").textContent = card.titulo;
+  document.getElementById("modal-nota").textContent = card.nota||"";
+  const pc = PRIO_CFG[card.prioridade]||PRIO_CFG["Média"];
+  document.getElementById("modal-tags").innerHTML = `
+    <span style="background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:600">${card.cat}</span>
+    <span style="background:${pc.bg};color:${pc.color};border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:600">${card.prioridade}</span>
+    ${card.resp?`<span style="background:#f0fdf4;color:#15803d;border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:600">👤 ${card.resp}</span>`:""}
+  `;
